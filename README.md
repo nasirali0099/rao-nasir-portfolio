@@ -112,6 +112,12 @@ A medical information and publishing platform supporting structured content and 
 
 **Technology:** PHP, Laravel, Vue.js, JavaScript, SQL databases
 
+### 6. International Study Services — Online Education & Student Support CRM
+
+🔗 https://www.istudypk.com/
+
+An online education and student support CRM with a course registration and payment system.
+
 ## Engineering Principles
 
 - **Maintainability:** Build clear, modular, and testable software.
@@ -128,14 +134,22 @@ A medical information and publishing platform supporting structured content and 
 - Bachelor of Science in Computer Science (BSCS)
 - COMSATS University Islamabad | 2015–2019
 
-**Selected Certifications**
+**Certifications**
 - Prompt Engineering Applications — Simplilearn
 - Prompt Engineering with ChatGPT — Simplilearn
 - AWS Services — Simplilearn
 - Certified Full Stack Developer (CFSD) — Simplilearn
 - Software Development Professional (SDP) — Simplilearn
 - Google Cloud Platform — Simplilearn
+- Certificate of Appreciation — Developers Studio
 - Product Analytics Certification (PAC)™ — Mixpanel
+
+## Honors & Awards
+
+- **Employee of the Year** — Dec 2025 (Developers Studio)
+- **Employee of the Year** — Dec 2024 (Developers Studio)
+- **Appreciation Award** — Jan 2023 (Developers Studio)
+- **Employee of the Month** — May 2021 (RepairDesk)
 
 ## What I'm Interested In
 
