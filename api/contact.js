@@ -71,8 +71,18 @@ async function readLead(request, parse) {
   return { status: 400 };
 }
 
+function redisCredentials(env) {
+  const url = env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (url && token) return { url, token };
+
+  const kvUrl = env.KV_REST_API_URL?.trim();
+  const kvToken = env.KV_REST_API_TOKEN?.trim();
+  return kvUrl && kvToken ? { url: kvUrl, token: kvToken } : null;
+}
+
 export function hasSharedRateLimitConfig(env) {
-  return Boolean(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN && env.CONTACT_RATE_LIMIT_SECRET);
+  return Boolean(redisCredentials(env) && env.CONTACT_RATE_LIMIT_SECRET?.trim());
 }
 
 /** @param {{ env?: NodeJS.ProcessEnv, fetcher?: typeof fetch, localRateLimit?: (email: string) => number | Promise<number> }} [options] */
@@ -84,11 +94,13 @@ export function createContactHandler({ env = process.env, fetcher = fetch, local
     spreadsheetId, credentials, tab: env.GOOGLE_SHEETS_TAB?.trim() || 'Inquiries', fetcher,
   }) : null;
   const emailConfigured = Boolean(env.RESEND_API_KEY && env.CONTACT_FROM);
+  const redisConfig = redisCredentials(env);
+  const rateLimitSecret = env.CONTACT_RATE_LIMIT_SECRET?.trim();
 
   async function redis(command) {
-    const result = await fetcher(env.UPSTASH_REDIS_REST_URL, {
+    const result = await fetcher(redisConfig.url, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${env.UPSTASH_REDIS_REST_TOKEN}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${redisConfig.token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(command),
       signal: AbortSignal.timeout(2500),
     });
@@ -102,7 +114,7 @@ export function createContactHandler({ env = process.env, fetcher = fetch, local
     // Vercel overwrites this header with the originating IP. The local dev server sets it from the socket.
     const address = request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim() || '';
     const ip = isIP(address) ? address : 'unknown';
-    const hash = value => createHmac('sha256', env.CONTACT_RATE_LIMIT_SECRET).update(value).digest('hex');
+    const hash = value => createHmac('sha256', rateLimitSecret).update(value).digest('hex');
 
     const result = await redis([
       'EVAL', redisRateLimit, '2',
@@ -161,12 +173,19 @@ export function createContactHandler({ env = process.env, fetcher = fetch, local
     if (Object.keys(errors).length) return fail(422, 'Check the highlighted fields and try again.', { errors });
 
     if (sheetsRequested && !saveInquiry) {
+      console.warn('[contact] Incomplete Google Sheets configuration');
       return fail(503, 'The inquiry form is waiting for its Google Sheets connection. Please contact me directly by email or LinkedIn.');
     }
-    if ((!saveInquiry && !emailConfigured) || (!localRateLimit && !hasSharedRateLimitConfig(env))) {
+    if (!saveInquiry && !emailConfigured) {
+      console.warn('[contact] No inquiry delivery provider configured');
+      return fail(503, unavailable);
+    }
+    if (!localRateLimit && (!redisConfig || !rateLimitSecret)) {
+      console.warn('[contact] Incomplete shared rate-limit configuration');
       return fail(503, unavailable);
     }
 
+    let stage = 'rate limit';
     try {
       const retryAfter = await (localRateLimit ? localRateLimit(lead.email) : rateLimit(request, lead.email));
       if (retryAfter) return fail(429, 'Too many inquiries have been submitted. Please try again later or contact me by email.', {
@@ -174,12 +193,14 @@ export function createContactHandler({ env = process.env, fetcher = fetch, local
       });
       const { emailKey, sheetId } = submissionIdentity(lead, input.requestId);
       if (!saveInquiry) {
+        stage = 'Resend delivery';
         await send(lead, emailKey);
         return fail(200, 'Your inquiry was sent. I’ll reply to the email address you provided.');
       }
 
       const lock = `portfolio:{contact}:submission:${sheetId}`;
       if (!localRateLimit) {
+        stage = 'submission lock';
         const acquired = await redis(['SET', lock, 'pending', 'NX', 'EX', String(submissionLockSeconds)]);
         if (acquired === null) return fail(409, 'This inquiry is being processed. Please wait and try again.', {
           headers: { 'Retry-After': String(submissionLockSeconds) },
@@ -188,6 +209,7 @@ export function createContactHandler({ env = process.env, fetcher = fetch, local
       }
 
       // A failed write can still be completing at Google. Let the lock expire before a retry.
+      stage = 'Google Sheets write';
       const added = await saveInquiry(sheetId, lead);
       if (!localRateLimit) await redis(['DEL', lock]).catch(() => {});
       if (added && emailConfigured) {
@@ -195,6 +217,7 @@ export function createContactHandler({ env = process.env, fetcher = fetch, local
       }
       return fail(200, 'Your inquiry was received. I’ll reply to the email address you provided.');
     } catch {
+      console.warn(`[contact] Inquiry failed at ${stage}`);
       return fail(503, unavailable);
     }
   };

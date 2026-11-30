@@ -74,10 +74,12 @@ The endpoint stores the submission ID, UTC timestamp, and validated form fields 
 | `RESEND_API_KEY` | Optional with Sheets. Required for Resend notifications and email-only delivery. |
 | `CONTACT_FROM` | Required when using Resend. Set it to a sender on a verified domain for production. |
 | `CONTACT_TO` | Optional destination mailbox. Defaults to the profile email. |
-| `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` | Required for form delivery on Vercel. Use the Upstash Redis REST credentials. |
+| `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` | Required for form delivery on Vercel unless the integration supplies both `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Use the writable REST token. |
 | `CONTACT_RATE_LIMIT_SECRET` | Required for the shared rate limiter. Use a long random value, for example the output of `openssl rand -hex 32`. |
 
 The contact endpoint validates input, enforces same-origin submissions, checks a honeypot, and applies shared 15-minute limits using keyed hashes of IP and email. It coordinates simultaneous retries in production with an expiring Redis lock. Email notifications use Resend idempotency keys and the visitor’s email as the reply address. Keep provider credentials in `.env` locally and server-side environment settings on Vercel.
+
+If the deployed form returns an unavailable message, check the project's **Production** environment variables and redeploy after any changes. The local `.env` applies to local development. Filter Vercel Runtime Logs for `/api/contact` and `[contact]` to identify the failing configuration or provider stage.
 
 ## Vercel deployment
 
