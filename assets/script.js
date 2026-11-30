@@ -4,33 +4,24 @@ function setupTheme() {
   const root = document.documentElement;
   const toggle = document.querySelector('[data-theme-toggle]');
   if (!(toggle instanceof HTMLButtonElement)) return;
-  const preference = window.matchMedia('(prefers-color-scheme: light)');
-  let override;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
 
   function apply(theme) {
     root.dataset.theme = theme;
     toggle.setAttribute('aria-label', `Use ${theme === 'dark' ? 'light' : 'dark'} theme`);
+    themeColor?.setAttribute('content', window.getComputedStyle(root).getPropertyValue('--bg').trim());
   }
-  try {
-    override = localStorage.getItem('portfolio-theme');
-  } catch {
-    // Theme changes remain available during this visit.
-  }
-  if (!['dark', 'light'].includes(override)) override = null;
 
   apply(root.dataset.theme || 'dark');
   toggle.hidden = false;
   toggle.addEventListener('click', () => {
-    override = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    apply(override);
+    const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    apply(nextTheme);
     try {
-      localStorage.setItem('portfolio-theme', override);
+      localStorage.setItem('portfolio-theme', nextTheme);
     } catch {
       // The current page still reflects the selected theme.
     }
-  });
-  preference.addEventListener('change', event => {
-    if (!override) apply(event.matches ? 'light' : 'dark');
   });
 }
 
