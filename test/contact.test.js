@@ -60,6 +60,21 @@ test('checks shared rate limits before attempting email delivery', async () => {
   assert.equal(limited.headers.get('retry-after'), '712');
 });
 
+test('uses the Vercel KV integration credentials for shared rate limiting', async () => {
+  const kvUrl = 'https://kv.example';
+  const kvToken = 'kv-test';
+  const contact = createContactHandler({
+    env: { ...env, UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '',
+      KV_REST_API_URL: kvUrl, KV_REST_API_TOKEN: kvToken },
+    fetcher: (url, options) => {
+      assert.equal(url, kvUrl);
+      assert.equal(options.headers.Authorization, `Bearer ${kvToken}`);
+      return Response.json({ result: 60 });
+    },
+  });
+  assert.equal((await contact(request())).status, 429);
+});
+
 test('requires shared rate-limit settings in the deployed handler even with Resend configured', async () => {
   const contact = createContactHandler({
     env: { RESEND_API_KEY: env.RESEND_API_KEY, CONTACT_FROM: env.CONTACT_FROM },
