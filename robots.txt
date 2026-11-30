@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://rao-nasir-dev.vercel.app/sitemap.xml
