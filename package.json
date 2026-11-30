@@ -1,10 +1,13 @@
 {
   "name": "rao-nasir-portfolio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Personal portfolio website for Rao Nasir - Senior Software Engineer",
-  "main": "index.html",
   "scripts": {
-    "test": "echo \"No tests configured\" && exit 0"
+    "dev": "node scripts/dev.js",
+    "build": "node scripts/build.js",
+    "lint": "eslint .",
+    "typecheck": "tsc -p jsconfig.json",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
@@ -19,8 +22,18 @@
   ],
   "author": "Rao Nasir",
   "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "eslint": "^10.16.0",
+    "highlight.js": "^11.12.0",
+    "markdown-it": "^15.0.3",
+    "typescript": "5.9.3"
+  },
   "dependencies": {
-    "@vercel/analytics": "^1.6.1",
-    "@vercel/speed-insights": "^2.0.0"
+    "google-auth-library": "^11.3.4"
   }
 }

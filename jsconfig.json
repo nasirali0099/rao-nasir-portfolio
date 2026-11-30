@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "module": "NodeNext",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": ["node"],
+    "skipLibCheck": true,
+    "paths": {
+      "highlight.js/lib/languages/*": ["./scripts/highlight-language.d.ts"]
+    }
+  },
+  "include": ["api", "assets", "content", "scripts", "server", "eslint.config.js"]
+}

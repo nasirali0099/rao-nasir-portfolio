@@ -1,178 +1,114 @@
+# Rao Nasir · Engineering Portfolio
 
-<h1 align="center">Hi, I'm Rao Nasir 👋</h1>
+Rao Nasir is a Senior Software Engineer based in Lahore, Pakistan. This portfolio presents his work in PHP and Laravel, FinTech, payment infrastructure, SaaS, and third-party integrations.
 
-<h3 align="center">
-  Senior Backend Engineer | PHP & Laravel | FinTech & Payment Infrastructure
-</h3>
+The site uses plain HTML, CSS, browser JavaScript, and a small Node build. HTML pages and the sitemap are generated into `dist/`. Vercel Functions provide the GitHub feed and contact form.
 
-<p align="center">
-  <a href="https://linkedin.com/in/rao-nasir-7860">
-    <img src="https://img.shields.io/badge/LinkedIn-Connect-blue?style=flat-square&logo=linkedin" alt="LinkedIn"/>
-  </a>
-  <a href="https://github.com/nasirali0099">
-    <img src="https://img.shields.io/badge/GitHub-Follow-black?style=flat-square&logo=github" alt="GitHub"/>
-  </a>
-</p>
+## Local development
 
----
+Use Node 24 and npm.
 
-## Professional Summary
+```sh
+npm ci
+npm run dev
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-I'm a Senior Backend Engineer with 7+ years of experience designing, developing, integrating, and maintaining web applications, RESTful APIs, and production-grade backend systems.
+The dev server serves the site and both API routes at `http://127.0.0.1:4173/`. Restart it after changing source files or run `npm run build` to refresh the static output while the server runs. Set `PORT` to use a different local port.
 
-My core expertise is PHP and Laravel, with a strong focus on FinTech, payment processing, third-party integrations, database optimization, and scalable application architecture.
+Copy `.env.example` to `.env` for local API testing. The portfolio works without credentials, with public GitHub data or a profile fallback and direct email and LinkedIn links for inquiries.
 
-I have contributed to real-world platforms spanning payment gateways, digital wallets, point-of-sale systems, healthcare applications, and content management solutions. I enjoy solving complex engineering problems, improving system reliability, and delivering secure, maintainable software that supports business growth.
+Configure Google Sheets below to collect inquiries locally. The loopback dev server uses an in-memory rate limit when the shared Redis settings are incomplete. It uses Upstash when all shared rate-limit settings are present.
 
-I believe great engineering goes beyond writing code. It requires understanding business requirements, making sound architectural decisions, collaborating effectively, and taking ownership of solutions throughout their lifecycle.
+## Update the portfolio
 
-## Core Expertise
+| File | Content |
+| --- | --- |
+| [Profile and credentials](content/profile.js) | Identity, public links, location, availability, calendar booking, metrics, career timeline, education, certificates, and awards |
+| [Services and integrations](content/services.js) | Service summaries, integrations, AI tools, FAQ, and approved testimonials |
+| [Service pages](content/service-pages.js) and [business solutions](content/business-solutions.js) | Detailed service briefs, related case studies and articles, and business solution cards |
+| [Projects and case studies](content/projects.js) | Project overviews, verified contributions, metrics, screenshots, and live links |
+| [Architecture](content/architecture.js) | Seven illustrative diagrams, their primary flows, and supporting systems |
+| [Blog index](content/articles.js) and [Markdown articles](content/articles/) | Publication metadata and complete article bodies |
+| [Contact form fields](server/contact-fields.js) | Inquiry validation, project categories, budget bands, and rate limits |
 
-- **Backend Engineering:** PHP, Laravel, Yii2, MVC, OOP, RESTful APIs
-- **FinTech & Payments:** Payment gateway integrations, PSP integrations, transaction processing, refunds, payment workflows
-- **API & System Integration:** Third-party APIs, webhooks, authentication, OAuth 2.0, JWT
-- **Databases & Performance:** MySQL, MariaDB, SingleStore, query optimization, database migrations
-- **Caching & Background Processing:** Redis, Laravel Queues, Horizon, asynchronous jobs
-- **Frontend Development:** Vue.js, JavaScript, jQuery, AJAX, Bootstrap, Vuetify, Blade
-- **Security & Reliability:** Secure API design, access control, input validation, error handling, production troubleshooting
-- **Engineering Tools:** Git, GitHub, Composer, Postman, PHPUnit, Linux, CI/CD fundamentals
-- **Cloud & Deployment:** AWS and Google Cloud fundamentals, application deployment and server configuration
-- **AI & Productivity:** Generative AI and prompt engineering for practical software development workflows
+- Publish a metric by confirming its value, scope, and source. Career impact uses résumé-reported engineering and transaction figures. CardEye figures describe the platform and are attributed to Developers Studio’s public case study.
+- Keep briefs with limited scope marked as project overviews. The build keeps those URLs available and excludes them from search indexing. Publish a full case study after confirming scope, personal contributions, and publication permissions.
+- Store approved screenshots, profile images, and authorized logos in `assets/media/`. Set the fourth entry of an integration record to the local logo path when approved. The portfolio uses monograms for integrations without approved logos. The portrait uses optimized WebP versions of the supplied `assets/media/my-pic.png`.
+- Add approved testimonials with `approved`, `name`, and `quote`. Optional fields are `title`, `company`, `country`, `image`, `rating`, `platform`, and `link`. The section appears after its first approved entry.
+- Set `profile.available`, `profile.engagements`, and optionally `profile.bookingUrl` to update the availability display and the meeting CTA.
+- To publish an article, add its metadata with `published: true` and a matching Markdown file with H2 sections. Use `updated` only after a substantive revision. Set `socialImage` to a published 1200 × 630 JPEG when a custom card is available. Article routes, tables of contents, RSS, metadata, and the sitemap update at build time. Fenced PHP and SQL examples receive syntax highlighting.
 
-## Selected Projects
+## Save inquiries to Google Sheets
 
-### 1. CardEye — Payment Gateway Infrastructure
+1. Create a private spreadsheet with a tab named `Inquiries`. Paste this header line into cell A1.
 
-🔗 https://cardeye.com/
+   ```text
+   Submission ID	Received at	Full name	Email address	Company name	Country	Project type	Estimated budget (USD)	Project description
+   ```
 
-Contributed to a production payment platform designed to help businesses process transactions securely and efficiently.
+2. In Google Cloud, enable the Google Sheets API and create a service account with a JSON key. Share the spreadsheet with the `client_email` from that file as an **Editor**. [Enable the Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com) · [Create a service account](https://developers.google.com/workspace/guides/create-credentials#service-account)
+3. Set `CONTACT_STORAGE=google-sheets` to require a saved row before the form acknowledges an inquiry. Set `GOOGLE_SHEETS_SPREADSHEET_ID` to the part of the spreadsheet URL between `/d/` and `/edit`. Set `GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON` to the downloaded JSON contents. In a local `.env` file, wrap the JSON in single quotes. In Vercel, paste the JSON directly as the variable value. Use `GOOGLE_SHEETS_TAB` if you named the tab differently.
+4. Restart `npm run dev`, submit a test inquiry, and confirm that a row appears. On Vercel, set the shared rate-limit variables before deploying and test against your preview.
 
-**Engineering focus:**
-- Payment service provider integrations and payment workflows
-- Transaction processing, refunds, and webhook handling
-- Payment routing and transaction monitoring
-- Fraud prevention and identity verification integrations
-- Backend performance, data processing, and operational reliability
+The endpoint stores the submission ID, UTC timestamp, and validated form fields before acknowledging the inquiry. It writes visitor input as plain values and uses the submission ID to detect retries. When Resend is also configured, it sends an optional email after the Sheet confirms the row. To use Sheets alone, leave `RESEND_API_KEY` and `CONTACT_FROM` empty. For email-only delivery, leave `CONTACT_STORAGE` and both Sheets credentials empty. [Google Sheets append API](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append)
 
-**Technology:** PHP, Laravel, REST APIs, Redis, SQL databases, payment provider integrations
+## Environment variables
 
-### 2. Forborga — Digital Wallet & Virtual Cards
+| Variable | When needed |
+| --- | --- |
+| `SITE_URL` | Optional HTTPS canonical origin for a custom domain. Defaults to the portfolio’s current Vercel address. Set it in the Vercel build environment before publishing to a new domain. |
+| `PORTFOLIO_ANALYTICS` | Optional. The existing Vercel production site enables Web Analytics and Speed Insights after opt-in. Set `0` to disable or `1` to enable on another production domain with both features configured. Preview builds omit analytics. |
+| `PORTFOLIO_VERCEL_CUSTOM_EVENTS` | Optional. Set `1` when the Vercel Web Analytics plan supports custom events. |
+| `GA4_MEASUREMENT_ID` | Optional public GA4 web stream ID starting with `G-`. The tag loads after the visitor opts in. |
+| `GOOGLE_SITE_VERIFICATION` | Optional Search Console HTML tag content value for the production homepage. |
+| `BING_SITE_VERIFICATION` | Optional Bing Webmaster Tools HTML tag content value for the production homepage. |
+| `GITHUB_TOKEN` | Optional, server-only. Use a token limited to public resources for pinned repositories and the contribution calendar. Public REST repositories and events work without it. |
+| `CONTACT_STORAGE` | Set to `google-sheets` to require Google Sheets storage. |
+| `GOOGLE_SHEETS_SPREADSHEET_ID` | Required for Google Sheets storage. Use the spreadsheet ID. |
+| `GOOGLE_SHEETS_TAB` | Optional tab name. Defaults to `Inquiries`. |
+| `GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON` | Required for Google Sheets storage. Use the server-side service account JSON. |
+| `RESEND_API_KEY` | Optional with Sheets. Required for Resend notifications and email-only delivery. |
+| `CONTACT_FROM` | Required when using Resend. Set it to a sender on a verified domain for production. |
+| `CONTACT_TO` | Optional destination mailbox. Defaults to the profile email. |
+| `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` | Required for form delivery on Vercel. Use the Upstash Redis REST credentials. |
+| `CONTACT_RATE_LIMIT_SECRET` | Required for the shared rate limiter. Use a long random value, for example the output of `openssl rand -hex 32`. |
 
-🔗 https://forborga.com/
+The contact endpoint validates input, enforces same-origin submissions, checks a honeypot, and applies shared 15-minute limits using keyed hashes of IP and email. It coordinates simultaneous retries in production with an expiring Redis lock. Email notifications use Resend idempotency keys and the visitor’s email as the reply address. Keep provider credentials in `.env` locally and server-side environment settings on Vercel.
 
-A digital payment platform focused on wallet functionality, virtual card management, and online payment experiences.
+## Vercel deployment
 
-**Engineering focus:**
-- Wallet and account management workflows
-- Virtual card management and transaction tracking
-- API integrations and backend business logic
-- Interactive dashboards and account functionality
+1. Open the existing portfolio project in Vercel and confirm the repository root is the project root. Use framework preset **Other**, Node **24.x**, build command `npm run build`, and output directory `dist`. The build and output settings are in [vercel.json](vercel.json).
+2. Add production and preview variables for the features you want to enable. Keep provider keys in Vercel’s server-side environment settings.
+3. Deploy the branch to a preview. Check the homepage, a case study, an article, `/sitemap.xml`, `/robots.txt`, and `/api/github`. Submit a test inquiry after setting up Sheets and Upstash. Check the inbox too if you configured Resend.
+4. Promote the validated deployment to production. If you changed domains, submit the generated sitemap for the new production origin.
 
-**Technology:** PHP, Laravel, Vue.js, REST APIs, SQL databases
+[Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) · [Vercel Functions](https://vercel.com/docs/functions/runtimes/node-js) · [Resend email API](https://resend.com/docs/api-reference/emails/send-email) · [Upstash Redis REST API](https://upstash.com/docs/redis/features/restapi)
 
-### 3. RepairDesk — POS & Repair Shop Management
+### Search Console, Bing and analytics
 
-🔗 https://webapp.repairdesk.co/
+1. In **Google Search Console**, create a URL-prefix property for the current HTTPS production origin. Choose the HTML tag and set its content value as `GOOGLE_SITE_VERIFICATION` in the Vercel production build environment. After deployment, verify ownership, submit `/sitemap.xml`, and use URL Inspection to check the homepage and key service, case study, and article URLs. Request indexing for important new or updated pages. Use the indexing, performance, and Core Web Vitals reports to track coverage, queries, impressions, and field data. [Google verification guide](https://support.google.com/webmasters/answer/9008080) · [Sitemap guide](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+2. In **Bing Webmaster Tools**, add the same HTTPS site, import the verified Google property or add the Bing HTML tag content value as `BING_SITE_VERIFICATION`, and redeploy if the tag is needed. Submit `/sitemap.xml` in Sitemaps. Use URL Inspection and Search Performance for crawl status, impressions, and queries. [Bing site verification guide](https://www.bing.com/webmasters/help/add-and-verify-site-12184f8b)
+3. For **GA4**, create a web stream for the production origin and set `GA4_MEASUREMENT_ID` in Vercel. Leave advertising integrations disabled and turn off automatic measurement for outbound clicks, file downloads, and form interactions when using the site’s explicit events. After deployment, opt in from **Analytics preferences** and verify activity in Realtime or DebugView. Mark `generate_lead` as a key event if you want successful JavaScript form submissions counted as leads. [GA4 setup guide](https://support.google.com/analytics/answer/9304153)
+4. Keep Vercel Web Analytics and Speed Insights enabled in the project dashboard if they are configured. Opt in to verify pageviews and performance collection. Enable custom event delivery separately where the plan supports it. Conversion events carry a fixed event name and exclude form field values. [Vercel analytics setup](https://vercel.com/docs/analytics/quickstart) · [Custom events](https://vercel.com/docs/analytics/custom-events)
+5. Use Vercel Deployment Protection for private previews. Generated preview pages also contain `noindex` and production canonical URLs. When adding a custom domain, verify it in Vercel, set `SITE_URL` to the new HTTPS origin, rebuild, and configure a permanent redirect from the previous domain in the project’s Domains settings. Refresh the host printed on the social images and verify the new domain with both search tools. [Vercel domain redirects](https://vercel.com/docs/domains/working-with-domains/deploying-and-redirecting)
 
-A business management platform supporting repair shops through integrated operational workflows.
+## Verification
 
-**Engineering focus:**
-- Point-of-sale and payment workflows
-- Repair ticket and customer management
-- Inventory, invoicing, and service operations
-- Interactive dashboards and backend integrations
+- `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` are the local release checks. The type check covers application JavaScript using TypeScript and Node 24 declarations.
+- The SEO tests cover production canonicals, social metadata, indexable sitemap entries, verification tags, versioned assets, and preview directives. `/feed.xml` contains published articles. `/llms.txt` is an optional public directory for AI discovery.
+- Contact tests simulate Google Sheets, Upstash, and Resend. Verify live form delivery on the target preview because it depends on provider credentials and permissions. Search ownership, submitted sitemaps, analytics reporting, and field Core Web Vitals also require target accounts or traffic.
 
-**Technology:** PHP, Laravel, Yii2, Vue.js, JavaScript, SQL databases
+## Routes and file inventory
 
-### 4. DoctorFindy — Healthcare & Appointment Platform
-
-🔗 https://doctorfindy.com/
-
-An online healthcare platform connecting users with healthcare services and appointment-related functionality.
-
-**Engineering focus:**
-- Appointment scheduling and healthcare workflows
-- Patient-facing and administrative functionality
-- API integrations and notification workflows
-- Backend services and database-driven features
-
-**Technology:** PHP, Laravel, Vue.js, REST APIs, SQL databases
-
-### 5. Osteosynthesis — Medical Information Platform
-
-🔗 https://www.osteosynthesyis.org/
-
-A medical information and publishing platform supporting structured content and administrative workflows.
-
-**Engineering focus:**
-- Content management and moderation workflows
-- Administrative dashboards and user management
-- Content validation and compliance-oriented controls
-- Backend development and database integration
-
-**Technology:** PHP, Laravel, Vue.js, JavaScript, SQL databases
-
-### 6. International Study Services — Online Education & Student Support CRM
-
-🔗 https://www.istudypk.com/
-
-An online education and student support CRM with a course registration and payment system.
-
-## Engineering Principles
-
-- **Maintainability:** Build clear, modular, and testable software.
-- **Scalability:** Design backend services that can evolve with business needs.
-- **Security:** Apply secure coding practices and validate data at system boundaries.
-- **Performance:** Identify bottlenecks and optimize database queries and application workflows.
-- **Reliability:** Handle failures, retries, asynchronous processing, and integrations carefully.
-- **Collaboration:** Work closely with product managers, QA engineers, designers, and developers.
-- **Continuous Learning:** Evaluate new technologies and apply them where they provide practical value.
-
-## Education & Certifications
-
-**Education**
-- Bachelor of Science in Computer Science (BSCS)
-- COMSATS University Islamabad | 2015–2019
-
-**Certifications**
-- Prompt Engineering Applications — Simplilearn
-- Prompt Engineering with ChatGPT — Simplilearn
-- AWS Services — Simplilearn
-- Certified Full Stack Developer (CFSD) — Simplilearn
-- Software Development Professional (SDP) — Simplilearn
-- Google Cloud Platform — Simplilearn
-- Certificate of Appreciation — Developers Studio
-- Product Analytics Certification (PAC)™ — Mixpanel
-
-## Honors & Awards
-
-- **Employee of the Year** — Dec 2025 (Developers Studio)
-- **Employee of the Year** — Dec 2024 (Developers Studio)
-- **Appreciation Award** — Jan 2023 (Developers Studio)
-- **Employee of the Month** — May 2021 (RepairDesk)
-
-## What I'm Interested In
-
-I'm interested in engineering opportunities involving:
-
-- Senior Backend and Senior Software Engineering
-- PHP and Laravel application architecture
-- FinTech, payment infrastructure, and digital financial products
-- High-volume APIs and distributed processing
-- SaaS platforms and business-critical applications
-- Technical problem-solving, system optimization, and engineering collaboration
-- Practical applications of AI in software development
-
-## Let's Connect
-
-I'm always open to connecting with engineers, technology leaders, product teams, and organizations building meaningful software.
-
-- **LinkedIn:** https://linkedin.com/in/rao-nasir-7860
-- **GitHub:** https://github.com/nasirali0099
-- **Location:** Lahore, Pakistan
-
----
-
-<p align="center">
-  <i>Building reliable software. Solving meaningful problems. Improving continuously.</i>
-</p>
+- **Generated pages** include the homepage, 12 `/work/<slug>/` pages, the `/blog/` archive, five `/blog/<slug>/` articles, and a custom 404. The build generates `sitemap.xml` and resolves the canonical origin in `robots.txt`.
+- **New content** includes `content/architecture.js`, `content/articles.js`, `content/profile.js`, `content/projects.js`, `content/services.js`, and the five files in `content/articles/`.
+- **New rendering and server files** include `scripts/advanced.js`, `scripts/blog.js`, `scripts/build.js`, `scripts/contact.js`, `scripts/dev.js`, `scripts/site.js`, `scripts/ui.js`, `server/contact-fields.js`, `server/dev-contact-rate-limit.js`, `server/google-sheets.js`, `api/contact.js`, and `api/github.js`.
+- **New frontend files** include `assets/analytics.js`, `assets/contact.js`, `assets/favicon.svg`, `assets/github.js`, `assets/theme.js`, the two files in `assets/fonts/`, and six optimized images in `assets/media/`.
+- **New configuration and tests** include `.env.example`, `.gitignore`, `eslint.config.js`, `vercel.json`, `test/contact.test.js`, `test/github.test.js`, and `test/google-sheets-contact.test.js`.
+- **Modified files** include `README.md`, `index.html`, `assets/script.js`, `assets/style.css`, `package.json`, `package-lock.json`, and `robots.txt`.
+- **Removed files** include the old static `sitemap.xml` and four sensitive screenshots under `assets/slider-images/`. The build only copies the approved asset directories and CV.
+- **Dependencies** include development-only ESLint, markdown-it, and Highlight.js, and the server-side Google authentication library. The frontend uses native controls and local assets. The previous Bootstrap, Bootstrap Icons, and Google Fonts CDN requests were removed, alongside the unused npm wrappers for Vercel analytics and speed insights. The optional first-party Vercel script integration remains available.
