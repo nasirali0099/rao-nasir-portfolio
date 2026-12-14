@@ -11,10 +11,10 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { browserName: 'chromium', channel: process.env.PLAYWRIGHT_CHANNEL || undefined, viewport: { width: 1280, height: 900 } } },
-    { name: 'firefox', testMatch: '**/smoke.spec.js', use: { browserName: 'firefox', viewport: { width: 1280, height: 900 } } },
-    { name: 'webkit', testMatch: '**/smoke.spec.js', use: { browserName: 'webkit', viewport: { width: 1280, height: 900 } } },
-    { name: 'mobile-chromium', testMatch: ['**/smoke.spec.js', '**/accessibility.spec.js'], use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
-    { name: 'mobile-webkit', testMatch: '**/smoke.spec.js', use: { browserName: 'webkit', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: 'firefox', testMatch: ['**/smoke.spec.js', '**/assistant.spec.js'], use: { browserName: 'firefox', viewport: { width: 1280, height: 900 } } },
+    { name: 'webkit', testMatch: ['**/smoke.spec.js', '**/assistant.spec.js'], use: { browserName: 'webkit', viewport: { width: 1280, height: 900 } } },
+    { name: 'mobile-chromium', testMatch: ['**/smoke.spec.js', '**/accessibility.spec.js', '**/assistant.spec.js'], use: { browserName: 'chromium', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: 'mobile-webkit', testMatch: ['**/smoke.spec.js', '**/assistant.spec.js'], use: { browserName: 'webkit', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
     command: 'node scripts/ui-fixture-server.js',

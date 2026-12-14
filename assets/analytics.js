@@ -6,6 +6,8 @@ const eventNames = new Set([
   'hero_case_studies_click', 'contact_start', 'contact_submit_success', 'cv_download',
   'linkedin_click', 'github_click', 'case_study_view', 'ai_lab_open', 'trading_lab_open', 'project_brief_complete',
   'hire_me', 'schedule_meeting', 'service_inquiry',
+  'assistant_open', 'assistant_question_select', 'assistant_category_select', 'assistant_hire_click',
+  'assistant_contact_click', 'assistant_interview_request', 'assistant_project_start', 'assistant_quote_request',
 ]);
 
 if (config instanceof HTMLElement && controls instanceof HTMLElement && toggle instanceof HTMLButtonElement) {
@@ -130,5 +132,8 @@ if (config instanceof HTMLElement && controls instanceof HTMLElement && toggle i
   }
   document.addEventListener('portfolio-inquiry-sent', () => track('contact_submit_success'));
   document.addEventListener('portfolio-brief-complete', () => trackOnce('project_brief_complete'));
+  document.addEventListener('portfolio-assistant-event', event => {
+    if (event instanceof window.CustomEvent && typeof event.detail === 'string' && event.detail.startsWith('assistant_')) track(event.detail);
+  });
   if (allowed) enableAnalytics();
 }

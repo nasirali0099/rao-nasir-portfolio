@@ -176,20 +176,21 @@ article.card:hover, article.card:focus-within { border-color: var(--line-strong)
 .card p { margin-top: 7px; font-size: .92rem; }
 .card-icon, .integration-mark { display: grid; place-items: center; width: 43px; height: 43px; margin-bottom: 15px; color: var(--icon-ink); background: var(--accent-soft); border: 1px solid var(--line); border-radius: 11px; font-size: 1.16rem; }
 .business-card-grid { grid-template-columns: minmax(0, 1fr); }
-.business-card { display: flex; flex-direction: column; transition: border-color .2s, translate .2s; }
+.business-card { display: flex; flex-direction: column; }
 .business-solutions .section-heading { text-align: center; }
 .business-solutions .section-heading h2, .business-solutions .section-intro { margin-inline: auto; }
 .business-solutions .filters, .business-solutions .filter-options { justify-content: center; }
 .business-solutions .filter-button { border-radius: 999px; min-height: 44px; padding-inline: 10px; }
-.solution-grid { align-items: start; grid-template-columns: minmax(0, 1fr); }
+.solution-grid { grid-template-columns: minmax(0, 1fr); }
 .solution-card { border-top-color: var(--line-strong); }
+.solution-card > .solution-facts { margin-bottom: 13px; }
 .solution-facts dt { margin-top: 13px; color: var(--ink); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .solution-facts dd { margin: 4px 0 0; color: var(--muted); font-size: .87rem; }
 .solution-facts .solution-value { color: var(--mint); }
 .solution-value + dd ul { padding-inline-start: 1.2em; }
 .solution-value + dd li::marker { color: var(--mint); }
 .solution-facts .tags { margin-top: 0; }
-.solution-details { margin-top: 13px; border-top: 1px solid var(--line); }
+.solution-details { margin-top: auto; border-top: 1px solid var(--line); }
 .solution-details summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; color: var(--accent); cursor: pointer; font-size: .85rem; font-weight: 800; list-style: none; }
 .solution-details summary::-webkit-details-marker { display: none; }
 .solution-details summary:hover { text-decoration: underline; }
@@ -220,10 +221,6 @@ article.card:hover, article.card:focus-within { border-color: var(--line-strong)
 
 @media (min-width: 1200px) {
   .business-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .business-card:hover { translate: 0 -3px; }
 }
 
 .card .benefit { color: var(--mint); display: flex; align-items: start; gap: 7px; margin-top: 12px; }
@@ -345,11 +342,19 @@ blockquote { margin: 0; }
 .footer-bottom a:hover { text-decoration: underline; }
 .floating-actions { position: fixed; right: max(13px, env(safe-area-inset-right)); bottom: max(13px, env(safe-area-inset-bottom)); z-index: 8; display: flex; flex-direction: column; align-items: center; gap: 7px; }
 .back-top { background: var(--surface); border-radius: 50%; }
+.icon-button.assistant-launcher { width: 54px; min-height: 54px; border-radius: 50%; color: #fff; background: var(--accent-strong); border-color: #5776df; box-shadow: var(--shadow); }
+.assistant-launcher .icon { width: 26px; height: 26px; }
+.icon-button.assistant-launcher:hover { background: var(--accent-hover); }
+.assistant-launcher[aria-disabled="true"] { cursor: wait; }
+.assistant-launcher[data-assistant-unread] { position: relative; }
+.assistant-launcher[data-assistant-unread]::after { content: ''; position: absolute; inset: 3px 3px auto auto; width: 11px; height: 11px; border: 2px solid var(--bg); border-radius: 50%; background: var(--mint); }
+.assistant-launch-feedback { position: fixed; right: 77px; bottom: 68px; z-index: 8; max-width: calc(100% - 90px); padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: .83rem; }
 .whatsapp-link { width: 54px; height: 54px; border-radius: 50%; background: #087b46; border-color: #087b46; color: #fff; }
 .whatsapp-link .icon { width: 30px; height: 30px; }
 .whatsapp-link:hover { background: #08683d; border-color: #08683d; }
 
 @media (max-width: 475px) {
+  .icon-button.assistant-launcher { width: 48px; min-height: 48px; }
   .whatsapp-link { width: 48px; height: 48px; }
   .whatsapp-link .icon { width: 27px; height: 27px; }
 }

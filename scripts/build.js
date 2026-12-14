@@ -6,10 +6,11 @@ import { profile } from '../content/profile.js';
 import { faqs } from '../content/services.js';
 import { servicePages } from '../content/service-pages.js';
 import { architectures } from '../content/architecture.js';
+import { assistantKnowledge } from '../content/assistant.js';
 import { architectureSection, githubSection } from './advanced.js';
 import { articlePage, blogIndex, loadArticles } from './blog.js';
 import { projects } from '../content/projects.js';
-import { home, layout, workIndex, workPage } from './site.js';
+import { bookingLink, home, layout, workIndex, workPage } from './site.js';
 import { contactPage, privacyPage, remoteWork, remoteWorkPage, serviceDetail, servicesIndex, servicePath, tradingLab, tradingLabPage } from './seo-pages.js';
 import { createSeo, defaultSocialImage, homepageSeo } from './seo.js';
 import { escapeHtml as e, slugify } from './ui.js';
@@ -35,8 +36,17 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
     ? { vercel: vercelAnalytics, ga4, vercelEvents: vercelAnalytics && env.PORTFOLIO_VERCEL_CUSTOM_EVENTS === '1' } : null;
   const clientFiles = ['style.css', 'theme.js', 'script.js', 'github.js', 'contact.js', 'inquiry-options.js', 'inquiry-tools.js', 'command-palette.js', 'workflow-router.js', 'trading-lab.js', 'paper-market.js'];
   if (analytics) clientFiles.push('analytics.js');
+  const fuseSource = new URL(import.meta.resolve('fuse.js/min-basic'));
+  const assistantAssets = new Map([
+    ...await Promise.all(['portfolio-assistant.js', 'portfolio-assistant.css', 'assistant-search.js', 'assistant-copy.js', 'assistant-leads.js'].map(async file =>
+      /** @type {[string, Buffer]} */ ([file, await readFile(resolve(root, 'assets', file))]))),
+    ['portfolio-fuse.js', await readFile(fuseSource)],
+    ['fuse-license.txt', await readFile(new URL('../LICENSE', fuseSource))],
+    ['assistant-knowledge.json', Buffer.from(JSON.stringify(assistantKnowledge(bookingLink)))],
+  ]);
   const revision = createHash('sha256');
   for (const file of clientFiles) revision.update(file + '\0').update(await readFile(resolve(root, 'assets', file)));
+  for (const [file, contents] of assistantAssets) revision.update(file + '\0').update(contents);
   const clientPath = `/assets/v/${revision.digest('hex').slice(0, 16)}/`;
   const clientEntries = new Set(['style.css', 'theme.js', 'script.js', 'analytics.js']);
 
@@ -59,6 +69,7 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
   const clientOutput = resolve(staging, `.${clientPath}`);
   await mkdir(clientOutput, { recursive: true });
   for (const file of clientFiles) await cp(resolve(root, 'assets', file), resolve(clientOutput, file));
+  for (const [file, contents] of assistantAssets) await writeFile(resolve(clientOutput, file), contents);
   const portraitSource = resolve(root, 'assets/media/my-pic.png');
   for (const asset of [...clientFiles, 'favicon.svg', 'fonts', 'media', basename(profile.resume)]) {
     await cp(resolve(root, 'assets', asset), resolve(staging, 'assets', asset), {

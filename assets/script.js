@@ -226,3 +226,60 @@ if (tradingLab instanceof HTMLElement) {
     tradingLab.querySelector('[data-paper-status]').textContent = 'The paper simulator could not load.';
   });
 }
+
+const assistantLauncher = document.querySelector('[data-assistant-launcher]');
+if (assistantLauncher instanceof HTMLButtonElement) {
+  const feedback = document.querySelector('[data-assistant-launch-feedback]');
+  const dismissalKey = 'portfolio-assistant-dismissed';
+  let assistant;
+  let loading;
+  let interacted = false;
+  assistantLauncher.hidden = false;
+
+  function dismissed() {
+    try { return sessionStorage.getItem(dismissalKey) === '1'; }
+    catch { return false; }
+  }
+
+  function rememberDismissal() {
+    interacted = true;
+    try { sessionStorage.setItem(dismissalKey, '1'); }
+    catch { /* The open page still remembers the dismissal. */ }
+  }
+
+  async function showAssistant(automatic) {
+    if (automatic && (interacted || dismissed() || location.hash || document.querySelector('dialog[open]'))) return;
+    try {
+      loading ??= import('./portfolio-assistant.js').then(module => module.createPortfolioAssistant()).catch(error => {
+        loading = undefined;
+        throw error;
+      });
+      assistant = await loading;
+      if (automatic && (interacted || location.hash || document.querySelector('dialog[open]'))) return;
+      assistant.open(assistantLauncher, { automatic, onClose: rememberDismissal });
+    } catch {
+      if (!automatic) feedback.removeAttribute('hidden');
+    }
+  }
+
+  assistantLauncher.addEventListener('click', async () => {
+    interacted = true;
+    if (assistant?.close() || assistantLauncher.getAttribute('aria-disabled') === 'true') return;
+    feedback.setAttribute('hidden', '');
+    assistantLauncher.setAttribute('aria-disabled', 'true');
+    try {
+      await showAssistant(false);
+    } finally {
+      assistantLauncher.removeAttribute('aria-disabled');
+    }
+  });
+
+  if (assistantLauncher.hasAttribute('data-assistant-default')) {
+    const schedule = () => {
+      if (window.requestIdleCallback) window.requestIdleCallback(() => showAssistant(true), { timeout: 1500 });
+      else window.setTimeout(() => showAssistant(true), 200);
+    };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+  }
+}

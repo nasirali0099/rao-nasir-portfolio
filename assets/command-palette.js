@@ -57,7 +57,7 @@ export function setupCommandPalette() {
 
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.repeat || event.isComposing || event.code !== 'KeyK' ||
-      !event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
+      !event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey || document.querySelector('dialog:modal')) return;
     if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
     event.preventDefault();
     open(document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : undefined);

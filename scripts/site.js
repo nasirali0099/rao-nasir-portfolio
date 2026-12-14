@@ -73,8 +73,10 @@ export function layout(content, { home = false, path = '/', pageEvent = '', anal
   </div></footer>
   <nav class="floating-actions" aria-label="Quick actions">
     <a class="icon-button back-top" href="#top" aria-label="Back to top" data-back-top hidden>${icon('up')}</a>
+    <button type="button" class="icon-button assistant-launcher" data-assistant-launcher${home ? ' data-assistant-default' : ''} aria-label="Open Rao's AI Assistant" aria-haspopup="dialog" aria-expanded="false" hidden>${icon('message')}</button>
     <a class="icon-button whatsapp-link" href="${e(profile.links.WhatsApp)}" target="_blank" rel="noopener noreferrer" aria-label="Chat with ${e(profile.name)} on WhatsApp">${icon('whatsapp')}</a>
   </nav>
+  <p class="assistant-launch-feedback" data-assistant-launch-feedback role="status" hidden>The assistant could not load. <a href="/contact/">Contact Rao</a> or try again.</p>
   ${commandPalette()}
   ${analytics ? `<script type="module" src="/assets/analytics.js" data-analytics data-vercel="${analytics.vercel}" data-vercel-events="${analytics.vercelEvents}" data-ga4="${e(analytics.ga4)}"${pageEvent ? ` data-page-event="${e(pageEvent)}"` : ''}></script>` : ''}`;
 }

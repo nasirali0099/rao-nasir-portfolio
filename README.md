@@ -106,6 +106,17 @@ The [release and measurement guide](docs/release-and-measurement.md) covers Sear
 - The Trading & Market-Data Engineering Lab at `/labs/trading-market-data/` generates synthetic data and keeps paper orders in browser memory.
 - Contact tests simulate Google Sheets, Upstash, and Resend. Verify live form delivery on the target preview because it depends on provider credentials and permissions. Search ownership, submitted sitemaps, analytics reporting, and field Core Web Vitals also require target accounts or traffic.
 
+### Portfolio assistant
+
+Rao’s AI Assistant opens on the homepage after load. An unused chat clears when visitors move past the opening section. The floating button opens it on any page. Closing it remembers the dismissal within the tab.
+
+- Add or edit question wording, topic placement, searchable phrases and translated examples in [assistant-questions.js](content/assistant-questions.js). Each question points to an answer ID.
+- Update reviewed answers, follow-up links and public contact actions in [assistant.js](content/assistant.js). Update translations in [assistant-translations.js](content/assistant-translations.js) and interface labels in [assistant-copy.js](assets/assistant-copy.js). The assistant supports English, Urdu, Spanish, German, French and Arabic. Specialist answers without a translation use English.
+- Publish an approved rate or enable a verified public project URL in [assistant-config.js](content/assistant-config.js). Leave pricing blank to offer a personalized quote. Update case-study evidence in [projects.js](content/projects.js). Update availability, contact links, CV and booking in [profile.js](content/profile.js).
+- Run `npm run build` to regenerate the versioned JSON. Fuse.js searches locally. Up to 20 recent questions and their answer references stay in browser storage. The recruiter and client drafts remain in memory. Continue to Contact transfers a draft once through session storage for review. Visitors explicitly send from the existing form or open a draft in their email app or WhatsApp.
+- Assistant analytics reuse the site’s optional consent. They send only allowlisted event names. Chat text, company names and draft responses stay out of those events.
+
+
 ### Browser and performance checks
 
 Install the browsers pinned by the lockfile with `npx playwright install chromium firefox webkit`. On a Linux runner, add `--with-deps`. The smoke tests exercise desktop Chromium, Firefox, and WebKit, plus mobile Chromium and WebKit. To run one project, use `npm run test:e2e -- --project=chromium`.

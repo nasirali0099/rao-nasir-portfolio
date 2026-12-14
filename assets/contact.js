@@ -57,13 +57,20 @@ export function setupContact(form) {
       const retryAfter = Number(response.headers.get('Retry-After'));
       const wait = [409, 429].includes(response.status) && retryAfter > 0
         ? ` Try again in about ${Math.ceil(retryAfter / 60)} min.` : '';
-      setStatus(result.message + wait, !response.ok);
+      const edited = JSON.stringify(Object.fromEntries(new FormData(form))) !== serialized;
       if (response.ok) {
-        form.reset();
-        refresh();
+        if (!edited) {
+          form.reset();
+          refresh();
+        }
+        setStatus(edited ? `${result.message} Your latest edits are still here as a draft.` : result.message);
         lastSubmission = null;
         document.dispatchEvent(new Event('portfolio-inquiry-sent'));
-      } else if (result.errors) {
+      } else if (edited && result.errors) {
+        setStatus('The submitted draft needs changes. Review your current draft and send it again.', true);
+      } else {
+        setStatus(result.message + wait, true);
+        if (!result.errors) return;
         const errors = Object.entries(result.errors);
         for (const [name, message] of errors) fieldError(name, message);
         form.elements.namedItem(errors[0]?.[0])?.focus();
@@ -75,8 +82,18 @@ export function setupContact(form) {
     }
   });
 
-  const requestedType = new URLSearchParams(location.search).get('service');
-  selectType(requestedType);
+  const query = new URLSearchParams(location.search);
+  selectType(query.get('service'));
+  if (query.get('draft') === 'assistant') {
+    import('./assistant-leads.js').then(({ takeLeadDraft }) => {
+      const draft = takeLeadDraft();
+      const description = form.querySelector('textarea');
+      if (!draft || description.value) return;
+      selectType(draft.type);
+      description.value = draft.description;
+      setStatus('Draft added. Review it, enter your name and email, and select Send inquiry when ready.');
+    }).catch(() => {});
+  }
   for (const link of document.querySelectorAll('a[data-project-type]')) {
     link.addEventListener('click', () => {
       selectType(link.getAttribute('data-project-type'));

@@ -27,6 +27,28 @@ test('guides role inquiries and sends only when the Send button is activated', a
   expect(submissions[0]).not.toHaveProperty('budget');
 });
 
+test('preserves edits made while an inquiry is being sent', async ({ page }) => {
+  const delivery = Promise.withResolvers();
+  await page.route('**/api/contact', async route => {
+    await delivery.promise;
+    await route.fulfill({ json: { message: 'Test inquiry received.' } });
+  });
+  await page.goto('/contact/');
+  await page.getByLabel('What brings you here?').selectOption({ label: 'Hiring for a full-time role' });
+  await page.getByLabel('Full name').fill('Demo Recruiter');
+  await page.getByLabel('Email address').fill('recruiter@example.test');
+  const details = page.getByLabel('Role details');
+  await details.fill('We have an open Laravel role on the payment services team.');
+  await page.getByRole('button', { name: 'Send inquiry' }).click();
+  await expect(page.getByText('Sending your inquiry…')).toBeVisible();
+  const edited = 'We have a second Laravel role with a different schedule.';
+  await details.fill(edited);
+  delivery.resolve();
+  await expect(page.getByText(/Test inquiry received/)).toBeVisible();
+  await expect(details).toHaveValue(edited);
+  await expect(page.getByText(/Your latest edits are still here as a draft/)).toBeVisible();
+});
+
 test('generates and copies a local brief, then appends it to an unsent inquiry', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/contact/');

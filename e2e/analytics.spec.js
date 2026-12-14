@@ -111,3 +111,18 @@ test('contact and brief events carry names only and exclude failed submissions a
   await expect(page.getByText('Fixture delivery accepted.')).toBeVisible();
   await expect.poll(() => events(page)).toEqual(expected(['project_brief_complete', 'contact_start', 'contact_submit_success']));
 });
+
+test('assistant analytics use consented event names without question or draft content', async ({ page }) => {
+  await mockTags(page);
+  await page.goto('/services/');
+  const open = page.getByRole('button', { name: "Open Rao's AI Assistant" });
+  const chat = page.getByRole('dialog', { name: "Rao's AI Assistant" });
+  await open.click();
+  expect(await events(page)).toEqual(expected([]));
+  await chat.getByRole('button', { name: 'Close' }).click();
+  await allow(page);
+  await open.click();
+  await chat.getByRole('button', { name: 'Pricing & Freelance' }).click();
+  await chat.getByRole('button', { name: 'What is Rao’s hourly rate?' }).click();
+  await expect.poll(() => events(page)).toEqual(expected(['assistant_open', 'assistant_category_select', 'assistant_question_select']));
+});

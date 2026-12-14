@@ -50,6 +50,43 @@ test('guided full-time form keeps actionable inputs inside the mobile viewport',
   await capture(page, form, 'guided-inquiry-mobile', info);
 });
 
+test('business solution cards and actions align within each responsive row', async ({ page }) => {
+  await page.goto('/services/');
+  await page.evaluate(() => globalThis.document.fonts.ready.then(() => true));
+  const cards = page.locator('#business-problems .solution-card:visible');
+  const positions = () => cards.evaluateAll(elements => elements.map(card => ({
+    top: card.getBoundingClientRect().top,
+    bottom: card.getBoundingClientRect().bottom,
+    explore: card.querySelector('summary').getBoundingClientRect().top,
+    inquire: card.querySelector('.solution-inquiry').getBoundingClientRect().top,
+  })));
+
+  for (const [width, columns] of [[1280, 3], [820, 2], [390, 1]]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await positions();
+    expect(layout.length).toBeGreaterThan(columns);
+    for (let index = 0; index < layout.length; index += columns) {
+      const row = layout.slice(index, index + columns);
+      for (const card of row) expect(card).toEqual(row[0]);
+      if (index > 0) expect(row[0].top).toBeGreaterThan(layout[index - 1].bottom);
+    }
+  }
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const summary = cards.nth(3).locator('summary');
+  const closed = await positions();
+  await summary.click();
+  await expect(cards.nth(3).locator('details')).toHaveAttribute('open', '');
+  const expanded = await positions();
+  expect(expanded[3].bottom - expanded[3].top).toBeGreaterThan(closed[3].bottom - closed[3].top);
+  for (const card of expanded.slice(4, 6)) {
+    expect(card.bottom).toBe(expanded[3].bottom);
+    expect(card.inquire).toBe(expanded[3].inquire);
+  }
+  await summary.click();
+  await expect(cards.nth(3).locator('details')).not.toHaveAttribute('open');
+});
+
 test('trading controls stack on mobile without horizontal overflow', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/labs/trading-market-data/');

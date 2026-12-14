@@ -81,3 +81,7 @@ The previous `download_cv`, `linkedin_profile`, and `github_profile` names have 
 | Controlled form delivery | Authorized test Sheets, Resend, and Upstash configuration as applicable |
 | GA4 setup and verification | GA4 property and web-stream permissions |
 | Optional custom-domain activation and redirects | DNS or registrar access plus Vercel domain permissions |
+
+## Assistant conversion events
+
+When optional analytics are configured and the visitor consents, the assistant records `assistant_open`, `assistant_category_select`, `assistant_question_select`, `assistant_hire_click`, `assistant_contact_click`, `assistant_interview_request`, `assistant_project_start` and `assistant_quote_request`. The résumé download uses the existing `cv_download` event. Interview and quote events measure clicks. The existing `contact_submit_success` event measures a successful form submission. Assistant events contain event names only.
