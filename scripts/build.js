@@ -7,12 +7,11 @@ import { faqs } from '../content/services.js';
 import { servicePages } from '../content/service-pages.js';
 import { architectures } from '../content/architecture.js';
 import { architectureSection, githubSection } from './advanced.js';
-import { articlePage, blogIndex, insightsSection, loadArticles } from './blog.js';
-import { contactForm } from './contact.js';
+import { articlePage, blogIndex, loadArticles } from './blog.js';
 import { projects } from '../content/projects.js';
-import { home, layout, workPage } from './site.js';
-import { contactPage, privacyPage, serviceDetail, servicesIndex, servicePath } from './seo-pages.js';
-import { createSeo, homepageSeo } from './seo.js';
+import { home, layout, workIndex, workPage } from './site.js';
+import { contactPage, privacyPage, remoteWork, remoteWorkPage, serviceDetail, servicesIndex, servicePath, tradingLab, tradingLabPage } from './seo-pages.js';
+import { createSeo, defaultSocialImage, homepageSeo } from './seo.js';
 import { escapeHtml as e, slugify } from './ui.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -23,7 +22,7 @@ function registerSlug(slug, slugs, section) {
 }
 
 export async function build({ output = resolve(root, 'dist'), staging = resolve(root, '.dist-build'), env = process.env } = {}) {
-  const { origin, absolute, person, website, preview, metadata, trail } = createSeo(env);
+  const { origin, absolute, author, site, preview, metadata, trail } = createSeo(env);
   const template = await readFile(resolve(root, 'index.html'), 'utf8');
   const pages = [];
   const articles = await loadArticles();
@@ -33,8 +32,8 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
   const vercelAnalytics = env.PORTFOLIO_ANALYTICS === '1' ||
     (env.PORTFOLIO_ANALYTICS !== '0' && existingVercelProduction);
   const analytics = !preview && (vercelAnalytics || ga4)
-    ? { vercel: vercelAnalytics, ga4, vercelEvents: env.PORTFOLIO_VERCEL_CUSTOM_EVENTS === '1' } : null;
-  const clientFiles = ['style.css', 'theme.js', 'script.js', 'github.js', 'contact.js'];
+    ? { vercel: vercelAnalytics, ga4, vercelEvents: vercelAnalytics && env.PORTFOLIO_VERCEL_CUSTOM_EVENTS === '1' } : null;
+  const clientFiles = ['style.css', 'theme.js', 'script.js', 'github.js', 'contact.js', 'inquiry-options.js', 'inquiry-tools.js', 'command-palette.js', 'workflow-router.js', 'trading-lab.js', 'paper-market.js'];
   if (analytics) clientFiles.push('analytics.js');
   const revision = createHash('sha256');
   for (const file of clientFiles) revision.update(file + '\0').update(await readFile(resolve(root, 'assets', file)));
@@ -42,11 +41,11 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
   const clientEntries = new Set(['style.css', 'theme.js', 'script.js', 'analytics.js']);
 
   async function page(path, options) {
-    const { body, homePage = false, noindex = false, lastmod = '' } = options;
-    if (options.image) await access(resolve(staging, `.${options.image}`));
+    const { body, homePage = false, noindex = false, lastmod = '', image = defaultSocialImage, pageEvent = '' } = options;
+    await access(resolve(staging, `.${image}`));
     const head = metadata(path, options);
     const html = template.replace('<!-- head -->', () => head)
-      .replace('<!-- body -->', () => layout(body, { home: homePage, path, analytics }))
+      .replace('<!-- body -->', () => layout(body, { home: homePage, path, analytics, pageEvent: noindex ? '' : pageEvent }))
       .replace(/(href|src)="\/assets\/([^"]+)"/g, (attribute, name, file) =>
         clientEntries.has(file) ? `${name}="${clientPath}${file}"` : attribute);
     const filepath = resolve(staging, `.${path}${path.endsWith('/') ? 'index.html' : ''}`);
@@ -69,17 +68,19 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
 
   await page('/', {
     ...homepageSeo,
-    body: home({ architecture: architectureSection(), github: githubSection(), blog: insightsSection(articles), contactForm: contactForm() }),
+    body: home(),
     schemas: [
-      { '@type': 'ProfilePage', url: absolute('/'), mainEntity: person, isPartOf: { '@id': website['@id'] } },
-      website,
-      { '@type': 'FAQPage', mainEntity: faqs.map(([question, answer]) => ({
-        '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
-      })) },
+      { '@type': 'ProfilePage', url: absolute('/'), mainEntity: author, isPartOf: site, inLanguage: 'en' },
     ],
     homePage: true,
   });
 
+  await page('/work/', {
+    title: 'Case studies and project work',
+    description: 'Explore Rao Nasir’s work on payment infrastructure, SaaS, Laravel APIs, and Vue.js dashboards.',
+    body: workIndex({ architecture: architectureSection(), github: githubSection() }),
+    schemas: [trail([['Home', '/'], ['Case studies', '/work/']])],
+  });
   const projectSlugs = new Set();
   for (const project of projects) {
     registerSlug(project.slug, projectSlugs, 'case study');
@@ -88,23 +89,28 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
     await page(path, {
       title: `${project.name} ${project.overviewOnly ? 'Project' : 'Case Study'}`, description: project.summary,
       body: workPage(project, example), noindex: Boolean(project.overviewOnly),
+      pageEvent: 'case_study_view',
       ...(project.slug === 'cardeye' ? { image: '/assets/media/cardeye-social.jpg', imageAlt: 'CardEye payment gateway case study' } : {}),
       schemas: [
-        trail([['Home', '/'], ['Case studies', '/#projects'], [project.name, path]]),
-        {
-          '@type': 'CreativeWork', name: project.name, description: project.summary, url: absolute(path),
-          genre: project.category, author: person,
+        trail([['Home', '/'], ['Case studies', '/work/'], [project.name, path]]),
+        ...(!project.overviewOnly ? [{
+          '@type': 'CreativeWork', name: `${project.name} case study`, description: project.summary, url: absolute(path),
+          genre: project.category, author, about: { '@type': 'Thing', name: project.name },
           ...(project.screenshots?.[0] && !project.screenshots[0].illustrative ? { image: absolute(project.screenshots[0].src) } : {}),
-        },
+        }] : []),
       ],
     });
   }
 
   await page('/services/', {
-    title: 'Laravel, FinTech and backend development services',
-    description: 'Compare remote Laravel development, payment gateway integration, SaaS, database optimization, and automation services from Rao Nasir.',
+    title: 'Laravel, Full-Stack and FinTech Development Services',
+    description: 'Compare Laravel and Vue.js development, payment gateway integration, SaaS, API integration, and workflow automation services from Rao Nasir.',
     body: servicesIndex(),
-    schemas: [trail([['Home', '/'], ['Development services', '/services/']])],
+    schemas: [trail([['Home', '/'], ['Development services', '/services/']]), {
+      '@type': 'FAQPage', mainEntity: faqs.map(([question, answer]) => ({
+        '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    }],
   });
   const serviceSlugs = new Set();
   const articleSlugs = new Set(articles.map(article => article.slug));
@@ -116,13 +122,20 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
     const path = servicePath(service);
     await page(path, {
       title: service.title, description: service.description, body: serviceDetail(service, articles),
+      pageEvent: service.slug === 'ai-integration' ? 'ai_lab_open' : '',
       schemas: [
         trail([['Home', '/'], ['Development services', '/services/'], [service.title, path]]),
         { '@type': 'Service', name: service.title, serviceType: service.service, description: service.description,
-          url: absolute(path), provider: person },
+          url: absolute(path), provider: author },
       ],
     });
   }
+  await page(remoteWork.path, {
+    ...remoteWork, body: remoteWorkPage(), schemas: [trail([['Home', '/'], [remoteWork.title, remoteWork.path]])],
+  });
+  await page(tradingLab.path, {
+    ...tradingLab, body: tradingLabPage(), pageEvent: 'trading_lab_open', schemas: [trail([['Home', '/'], [tradingLab.title, tradingLab.path]])],
+  });
   await page('/contact/', {
     title: 'Contact for Laravel projects and remote roles',
     description: 'Contact Rao Nasir to discuss a Laravel integration, backend performance, a SaaS release, or a remote senior software engineering role.',
@@ -136,6 +149,7 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
   await page('/blog/', {
     title: 'Engineering Insights', description: 'Practical articles on Laravel backends, payment integration, and database performance.',
     body: blogIndex(articles), noindex: !articles.length,
+    schemas: [trail([['Home', '/'], ['Engineering Insights', '/blog/']])],
   });
   for (const article of articles) {
     await page(article.path, {
@@ -145,10 +159,10 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
       schemas: [
         trail([['Home', '/'], ['Engineering Insights', '/blog/'], [article.title, article.path]]),
         {
-          '@type': 'BlogPosting', headline: article.title, description: article.description,
+          '@type': 'Article', headline: article.title, description: article.description,
           url: absolute(article.path), mainEntityOfPage: absolute(article.path), datePublished: article.date,
           ...(article.updated ? { dateModified: article.updated } : {}), inLanguage: 'en',
-          author: person, image: absolute(article.socialImage || '/assets/media/social-preview.jpg'), keywords: article.tags, articleSection: article.category, wordCount: article.words,
+          author, publisher: author, image: absolute(article.socialImage || defaultSocialImage), articleSection: article.category, wordCount: article.words,
         },
       ],
     });
@@ -160,7 +174,8 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
     noindex: true,
   });
 
-  const robots = (await readFile(resolve(root, 'robots.txt'), 'utf8')).replace(/Sitemap: .*\n/, preview ? '' : `Sitemap: ${absolute('/sitemap.xml')}\n`);
+  const robotsRules = (await readFile(resolve(root, 'robots.txt'), 'utf8')).replace(/^Sitemap:.*$/gim, '').trimEnd();
+  const robots = `${robotsRules}\n${preview ? '' : `\nSitemap: ${absolute('/sitemap.xml')}\n`}`;
   await writeFile(resolve(staging, 'robots.txt'), robots);
   await writeFile(resolve(staging, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(({ url, lastmod }) => `  <url><loc>${e(url)}</loc>${lastmod ? `<lastmod>${e(lastmod)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   const feed = articles.slice().sort((a, b) => b.date.localeCompare(a.date)).map(article => {
@@ -170,10 +185,11 @@ export async function build({ output = resolve(root, 'dist'), staging = resolve(
   });
   await writeFile(resolve(staging, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Rao Nasir’s Engineering Insights</title><link>${e(absolute('/blog/'))}</link><description>Articles about Laravel, payments, backend systems, and database performance.</description><language>en</language><atom:link href="${e(absolute('/feed.xml'))}" rel="self" type="application/rss+xml"/>\n${feed.join('\n')}\n</channel></rss>\n`);
   const directory = [
-    '# Rao Nasir', '', `> Senior Software Engineer based in Lahore, Pakistan. ${profile.description}`, '',
+    '# Rao Nasir', '', `> ${profile.title} based in ${profile.location}. ${profile.description}`, '',
     '## Portfolio', '', `- [Homepage](${absolute('/')})`, `- [Development services](${absolute('/services/')})`,
-    `- [CardEye case study](${absolute('/work/cardeye/')})`, `- [RepairDesk case study](${absolute('/work/repairdesk/')})`,
-    `- [Engineering articles](${absolute('/blog/')})`, `- [Contact](${absolute('/contact/')})`, '',
+    `- [Case studies and project work](${absolute('/work/')})`, `- [CardEye case study](${absolute('/work/cardeye/')})`, `- [RepairDesk case study](${absolute('/work/repairdesk/')})`,
+    `- [Engineering articles](${absolute('/blog/')})`, `- [Remote work and availability](${absolute(remoteWork.path)})`,
+    `- [Trading and market-data lab](${absolute(tradingLab.path)})`, `- [Contact](${absolute('/contact/')})`, '',
     '## Services', '', ...servicePages.map(service => `- [${service.title}](${absolute(servicePath(service))}): ${service.description}`), '',
   ];
   if (!preview) await writeFile(resolve(staging, 'llms.txt'), directory.join('\n'));

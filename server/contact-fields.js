@@ -4,6 +4,7 @@ export const projectTypes = [
   ...services.map(([, title]) => title),
   'Full-time role',
   'Contract engagement',
+  'Freelance project',
   'Other',
 ];
 
@@ -31,9 +32,13 @@ export const limits = { bodyBytes: 64000, windowSeconds: 900, email: 3, ip: 5 };
 export function validateLead(input) {
   const lead = {};
   const errors = {};
+  const fullTimeRole = typeof input?.type === 'string' && input.type.trim() === 'Full-time role';
   for (const [key, field] of Object.entries(fields)) {
     const value = typeof input?.[key] === 'string' ? input[key].trim() : '';
     lead[key] = value;
+    if (key === 'budget' && fullTimeRole && !value) {
+      continue;
+    }
     if (field.choices && !field.choices.includes(value)) {
       errors[key] = `Choose a ${field.label.toLowerCase()}.`;
     } else if (value.length < (field.min || 0) || value.length > (field.max || Infinity)) {

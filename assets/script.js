@@ -65,7 +65,8 @@ function setupNavigation() {
     }
   });
   document.addEventListener('click', event => {
-    if (nav.classList.contains('is-open') && event.target instanceof Node && !header.contains(event.target)) setMenu(false);
+    if (nav.classList.contains('is-open') && event.target instanceof Element &&
+      !header.contains(event.target) && !event.target.closest('#portfolio-jump')) setMenu(false);
   });
   window.matchMedia('(max-width: 1050px)').addEventListener('change', () => setMenu(false));
 
@@ -153,48 +154,13 @@ function setupMotion() {
     }
   }, { threshold: .2 });
   for (const element of document.querySelectorAll('.section-heading, [data-scroll-reveal]')) scrollReveal.observe(element);
-
-  const counters = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      counters.unobserve(target);
-      const total = Number(target.getAttribute('data-count'));
-      const format = new Intl.NumberFormat('en-US');
-      let start;
-      function update(time) {
-        start ??= time;
-        const progress = reducedMotion.matches ? 1 : Math.min((time - start) / 450, 1);
-        target.textContent = format.format(Math.round(total * (.8 + progress * .2)));
-        if (progress < 1) requestAnimationFrame(update);
-      }
-      requestAnimationFrame(update);
-    }
-  }, { threshold: .5 });
-  for (const count of document.querySelectorAll('[data-count]')) counters.observe(count);
-
-  const skills = document.querySelector('[data-hero-skills]');
-  if (!skills) return;
-  const values = JSON.parse(skills.getAttribute('data-hero-skills'));
-  const keyword = skills.querySelector('[data-keyword]');
-  if (values.length < 2) return;
-  const timer = window.setInterval(() => {
-    if (reducedMotion.matches) {
-      window.clearInterval(timer);
-      return;
-    }
-    if (document.hidden || skills.getBoundingClientRect().top >= window.innerHeight) return;
-    const next = values.indexOf(keyword.textContent) + 1;
-    keyword.textContent = values[next];
-    keyword.classList.remove('keyword-change');
-    requestAnimationFrame(() => keyword.classList.add('keyword-change'));
-    if (next === values.length - 1) window.clearInterval(timer);
-  }, 1900);
 }
 
 setupTheme();
 setupNavigation();
 setupFilters();
 setupMotion();
+import('./command-palette.js').then(module => module.setupCommandPalette()).catch(() => {});
 
 function openArchitecture() {
   if (!location.hash.startsWith('#design-')) return;
@@ -241,22 +207,22 @@ if (copy instanceof HTMLButtonElement && navigator.clipboard) {
 
 const contactForm = document.querySelector('[data-contact-form]');
 if (contactForm) import('./contact.js').then(module => module.setupContact(contactForm)).catch(() => {});
+const relevantWork = /** @type {HTMLElement | null} */ (document.querySelector('[data-relevant-work]'));
+if (relevantWork && !contactForm) import('./inquiry-tools.js').then(module => module.setupRecommendations(relevantWork)).catch(() => {});
+
+const routerForm = document.querySelector('[data-workflow-router]');
+if (routerForm instanceof HTMLFormElement) {
+  import('./workflow-router.js').then(module => module.setupWorkflowRouter(routerForm)).catch(() => {
+    routerForm.querySelector('[data-router-status]').textContent = 'The local workflow demo could not load.';
+  });
+}
 
 const articleContents = document.querySelector('[data-article-contents]');
 if (articleContents instanceof HTMLDetailsElement && window.matchMedia('(min-width: 681px)').matches) articleContents.open = true;
 
-const bookingWidget = document.querySelector('.calendly-inline-widget');
-if (bookingWidget instanceof HTMLElement) {
-  const initialize = () => {
-    if (!window.Calendly?.initInlineWidget) return;
-    window.Calendly.initInlineWidget({ url: bookingWidget.dataset.url, parentElement: bookingWidget });
-    bookingWidget.hidden = false;
-  };
-  whenNearViewport(bookingWidget.parentElement, () => {
-    const script = document.createElement('script');
-    script.src = 'https://assets.calendly.com/assets/external/widget.js';
-    script.async = true;
-    script.addEventListener('load', initialize, { once: true });
-    document.head.append(script);
+const tradingLab = document.querySelector('[data-trading-lab]');
+if (tradingLab instanceof HTMLElement) {
+  import('./trading-lab.js').then(module => module.setupTradingLab(tradingLab)).catch(() => {
+    tradingLab.querySelector('[data-paper-status]').textContent = 'The paper simulator could not load.';
   });
 }

@@ -48,3 +48,5 @@ Use a transaction or a concurrency guard around related local state changes. Whe
 - Monitor failed verification counts, the oldest pending inbox item, and processing failures. Keep full payloads out of routine application logs.
 
 [Stripe webhook documentation](https://docs.stripe.com/webhooks) explains provider-specific signatures, delivery retries, and event handling.
+
+For a project example, see [CardEye’s payment gateway architecture](/work/cardeye/#architecture), which uses an illustrative diagram to show where provider events and reconciliation fit.

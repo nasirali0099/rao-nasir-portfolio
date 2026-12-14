@@ -2,9 +2,11 @@ import { profile } from '../content/profile.js';
 import { escapeHtml as e } from './ui.js';
 
 export const homepageSeo = {
-  fullTitle: 'Rao Nasir | Senior Laravel & FinTech Software Engineer',
-  description: 'Senior Laravel and FinTech Software Engineer specializing in scalable backend systems, payment gateways, SaaS development, and secure API integrations.',
+  fullTitle: 'Rao Nasir | Senior Full-Stack Laravel & FinTech Developer',
+  description: 'Senior full-stack developer with 7+ years in Laravel, PHP, Vue.js, payments, SaaS and APIs. Based in Pakistan and open to remote roles and contracts worldwide.',
 };
+
+export const defaultSocialImage = '/assets/media/social-preview.jpg';
 
 export function createSeo(env = process.env) {
   const url = new URL(env.SITE_URL || profile.siteUrl);
@@ -17,18 +19,20 @@ export function createSeo(env = process.env) {
   const production = !preview;
   const person = {
     '@type': 'Person', '@id': absolute('/#rao-nasir'), name: profile.name, url: absolute('/'),
-    jobTitle: 'Senior Software Engineer', description: profile.description, image: absolute(profile.portrait),
+    jobTitle: profile.title, description: profile.description, image: absolute(profile.portrait),
     homeLocation: { '@type': 'Place', name: profile.location },
     sameAs: [profile.links.GitHub, profile.links.LinkedIn, profile.links.Upwork, profile.links.Fiverr],
-    knowsAbout: ['Laravel', 'PHP', 'Backend engineering', 'Payment processing', 'FinTech', 'SaaS applications', 'REST APIs', 'Database optimization'],
+    knowsAbout: ['Laravel', 'PHP', 'Vue.js', 'Backend engineering', 'Payment processing', 'FinTech', 'SaaS applications', 'REST APIs', 'Database optimization'],
   };
   const website = {
     '@type': 'WebSite', '@id': absolute('/#website'), name: 'Rao Nasir Portfolio',
     url: absolute('/'), description: homepageSeo.description, inLanguage: 'en', publisher: { '@id': person['@id'] },
   };
+  const author = { '@id': person['@id'] };
+  const site = { '@id': website['@id'] };
 
   function metadata(path, { title = '', fullTitle = '', description, type = 'website', date = '', updated = '', noindex = false,
-    image = '/assets/media/social-preview.jpg', imageAlt = 'Rao Nasir, Senior Software Engineer', schemas = [] }) {
+    image = defaultSocialImage, imageAlt = `${profile.name}, ${profile.title}`, schemas = [] }) {
     const pageUrl = absolute(path);
     const pageTitle = fullTitle || `${title} | ${profile.name}`;
     const tags = [
@@ -52,7 +56,8 @@ export function createSeo(env = process.env) {
       path === '/404.html' ? '' : `<link rel="canonical" href="${e(pageUrl)}">`,
       ...tags.map(([attribute, key, value]) => `<meta ${attribute}="${key}" content="${e(value)}">`),
       `<link rel="alternate" type="application/rss+xml" title="Engineering Insights" href="${e(absolute('/feed.xml'))}">`,
-      ...schemas.map(schema => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...schema }).replaceAll('<', '\\u003c')}</script>`),
+      ...[...schemas, ...(!noindex ? [person, website] : [])].map(schema =>
+        `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...schema }).replaceAll('<', '\\u003c')}</script>`),
     ].filter(Boolean).join('\n  ');
   }
 
@@ -62,5 +67,5 @@ export function createSeo(env = process.env) {
       '@type': 'ListItem', position: index + 1, name, item: absolute(path),
     })),
   });
-  return { origin, absolute, preview, metadata, person, website, trail };
+  return { origin, absolute, preview, metadata, author, site, trail };
 }

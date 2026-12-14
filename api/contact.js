@@ -38,7 +38,7 @@ function reply(status, message, { json, errors, headers = {} }) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/style.css"><title>Contact | ${e(profile.name)}</title></head>
   <body><main class="shell detail-page"><header class="detail-heading"><h1>${status === 200 ? 'Inquiry received' : 'Contact'} </h1><p class="lead">${e(message)}</p></header>
-  ${details}<p><a href="/#contact">Return to contact</a> · <a href="mailto:${e(profile.email)}">Send an email</a></p></main></body></html>`;
+  ${details}<p><a href="/contact/">Return to contact</a> · <a href="mailto:${e(profile.email)}">Send an email</a></p></main></body></html>`;
   return new Response(html, { status, headers: { ...common, 'Content-Type': 'text/html; charset=utf-8' } });
 }
 

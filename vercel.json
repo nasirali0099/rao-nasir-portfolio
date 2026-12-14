@@ -12,9 +12,12 @@
     { "source": "/assets/social-preview.png", "destination": "/assets/media/social-preview.jpg", "permanent": true },
     { "source": "/blog", "destination": "/blog/", "permanent": true },
     { "source": "/blog/:slug", "destination": "/blog/:slug/", "permanent": true },
+    { "source": "/work", "destination": "/work/", "permanent": true },
     { "source": "/work/:slug", "destination": "/work/:slug/", "permanent": true },
     { "source": "/services", "destination": "/services/", "permanent": true },
     { "source": "/services/:slug", "destination": "/services/:slug/", "permanent": true },
+    { "source": "/remote-work", "destination": "/remote-work/", "permanent": true },
+    { "source": "/labs/trading-market-data", "destination": "/labs/trading-market-data/", "permanent": true },
     { "source": "/contact", "destination": "/contact/", "permanent": true },
     { "source": "/privacy", "destination": "/privacy/", "permanent": true }
   ],

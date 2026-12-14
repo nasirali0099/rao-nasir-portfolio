@@ -1,0 +1,33 @@
+[
+  {
+    "company": "",
+    "role": "",
+    "job_url": "",
+    "source": "",
+    "posted_date": "",
+    "country": "",
+    "remote_region": "",
+    "timezone": "",
+    "employment_type": "",
+    "salary_public": "",
+    "laravel_relevance": "Unknown",
+    "vue_relevance": "Unknown",
+    "fintech_relevance": "Unknown",
+    "payments_relevance": "Unknown",
+    "ai_relevance": "Unknown",
+    "trading_relevance": "Unknown",
+    "required_skills": [],
+    "nice_to_have_skills": [],
+    "work_authorization": "",
+    "work_authorization_verified": false,
+    "international_contractor_eligibility": "Unknown / verify",
+    "eligibility": "Unknown / verify",
+    "eligibility_checked_on": "",
+    "eligibility_evidence": "",
+    "status": "Discovered",
+    "applied_date": "",
+    "follow_up_date": "",
+    "contact": "",
+    "notes": ""
+  }
+]

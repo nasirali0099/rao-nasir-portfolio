@@ -45,6 +45,18 @@ test('provides per-field errors and degrades without credentials', async () => {
   assert.match((await unavailable.json()).message, /contact me directly/);
 });
 
+test('accepts a budget-free full-time inquiry while requiring a budget choice for projects', async () => {
+  const contact = createContactHandler({ env: {} });
+  const { budget, ...details } = lead;
+  const role = await contact(request({ ...details, type: 'Full-time role' }));
+  assert.equal(role.status, 503);
+  const project = await contact(request(details));
+  assert.equal(project.status, 422);
+  assert.deepEqual(Object.keys((await project.json()).errors), ['budget']);
+  const freelance = await contact(request({ ...lead, budget, type: 'Freelance project' }));
+  assert.equal(freelance.status, 503);
+});
+
 test('checks shared rate limits before attempting email delivery', async () => {
   const contact = createContactHandler({ env, fetcher: (url, options) => {
     assert.equal(url, env.UPSTASH_REDIS_REST_URL);

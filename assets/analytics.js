@@ -2,11 +2,18 @@ const config = document.querySelector('script[data-analytics]');
 const preferenceKey = 'portfolio-analytics';
 const controls = document.getElementById('analytics-settings');
 const toggle = /** @type {HTMLButtonElement | null} */ (document.querySelector('[data-analytics-preferences]'));
+const eventNames = new Set([
+  'hero_case_studies_click', 'contact_start', 'contact_submit_success', 'cv_download',
+  'linkedin_click', 'github_click', 'case_study_view', 'ai_lab_open', 'trading_lab_open', 'project_brief_complete',
+  'hire_me', 'schedule_meeting', 'service_inquiry',
+]);
 
 if (config instanceof HTMLElement && controls instanceof HTMLElement && toggle instanceof HTMLButtonElement) {
   const ga4 = config.dataset.ga4;
+  const pageEvent = config.dataset.pageEvent;
   const vercel = config.dataset.vercel === 'true';
   const vercelEvents = vercel && config.dataset.vercelEvents === 'true';
+  const counted = new Set();
   let allowed = false;
   try {
     allowed = localStorage.getItem(preferenceKey) === 'allowed';
@@ -22,9 +29,21 @@ if (config instanceof HTMLElement && controls instanceof HTMLElement && toggle i
   }
 
   function track(name) {
-    if (!allowed) return;
+    if (!allowed || !eventNames.has(name)) return;
     if (ga4) window.gtag?.('event', name);
     if (vercelEvents) window.va?.('event', { name });
+  }
+
+  function trackOnce(name) {
+    if (!allowed || !eventNames.has(name) || counted.has(name)) return;
+    counted.add(name);
+    track(name);
+  }
+
+  function privateVercelEvent(event) {
+    if (!allowed || !event?.url || !URL.canParse(event.url, location.origin)) return null;
+    const url = new URL(event.url, location.origin);
+    return { ...event, url: url.origin + url.pathname };
   }
 
   let started = false;
@@ -47,14 +66,12 @@ if (config instanceof HTMLElement && controls instanceof HTMLElement && toggle i
     if (vercel) {
       window.va ||= (...args) => (window.vaq ||= []).push(args);
       window.si ||= (...args) => (window.siq ||= []).push(args);
-      window.va('beforeSend', event => {
-        const url = new URL(event.url, location.origin);
-        return { ...event, url: url.origin + url.pathname };
-      });
+      window.va('beforeSend', privateVercelEvent);
+      window.si('beforeSend', privateVercelEvent);
       appendScript('/_vercel/insights/script.js');
       appendScript('/_vercel/speed-insights/script.js');
     }
-    if (location.pathname.startsWith('/work/') && !document.querySelector('meta[name="robots"][content^="noindex"]')) track('case_study_view');
+    trackOnce(pageEvent);
   }
 
   function save(value) {
@@ -84,6 +101,7 @@ if (config instanceof HTMLElement && controls instanceof HTMLElement && toggle i
   controls.querySelector('[data-analytics-decline]').addEventListener('click', () => {
     const wasAllowed = allowed;
     save(false);
+    if (ga4 && wasAllowed) window[`ga-disable-${ga4}`] = true;
     if (wasAllowed) location.reload();
     else {
       showControls(false);
@@ -95,13 +113,22 @@ if (config instanceof HTMLElement && controls instanceof HTMLElement && toggle i
     const link = event.target.closest('a');
     if (!link) return;
     let name = link.dataset.conversion;
-    if (!name && link.hasAttribute('download')) name = 'download_cv';
-    if (!name && link.hostname === 'www.linkedin.com' && link.pathname.startsWith('/in/')) name = 'linkedin_profile';
-    if (!name && link.hostname === 'github.com' && /^\/[^/]+\/?$/.test(link.pathname)) name = 'github_profile';
+    if (!name && link.hasAttribute('download') && link.origin === location.origin && link.pathname.endsWith('.pdf')) name = 'cv_download';
+    if (!name && ['www.linkedin.com', 'linkedin.com'].includes(link.hostname) && link.pathname.startsWith('/in/')) name = 'linkedin_click';
+    if (!name && link.hostname === 'github.com' && link.pathname !== '/') name = 'github_click';
     if (!name && (link.hash === '#book-appointment' || link.hostname === 'calendly.com')) name = 'schedule_meeting';
     if (!name && (link.hasAttribute('data-project-type') || link.pathname === '/contact/' && new URL(link.href).searchParams.has('service'))) name = 'service_inquiry';
     if (name) track(name);
   });
-  document.addEventListener('portfolio-inquiry-sent', () => track('generate_lead'));
+  const contact = document.querySelector('[data-contact-form]');
+  for (const eventName of ['input', 'change']) {
+    contact?.addEventListener(eventName, event => {
+      if (event.isTrusted && event.target instanceof Element && event.target.closest('[data-inquiry-guide], [data-lead-field]')) {
+        trackOnce('contact_start');
+      }
+    });
+  }
+  document.addEventListener('portfolio-inquiry-sent', () => track('contact_submit_success'));
+  document.addEventListener('portfolio-brief-complete', () => trackOnce('project_brief_complete'));
   if (allowed) enableAnalytics();
 }
