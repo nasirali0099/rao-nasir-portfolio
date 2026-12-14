@@ -1,8 +1,13 @@
+import { setupGuidedInquiry, setupProjectBrief, setupRecommendations } from './inquiry-tools.js';
+
 export function setupContact(form) {
   const button = form.querySelector('button[type="submit"]');
   const status = form.querySelector('[data-form-status]');
   let lastSubmission;
   let requestId;
+  const recommend = setupRecommendations(document.querySelector('[data-relevant-work]'));
+  const { selectType, refresh } = setupGuidedInquiry(form, recommend);
+  setupProjectBrief(form, selectType, recommend);
 
   function setStatus(message, error = false) {
     status.textContent = message;
@@ -19,6 +24,9 @@ export function setupContact(form) {
   }
 
   form.addEventListener('input', event => fieldError(event.target.name, ''));
+  form.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing && event.target instanceof Element && event.target.matches('input')) event.preventDefault();
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (button.disabled) return;
@@ -49,12 +57,20 @@ export function setupContact(form) {
       const retryAfter = Number(response.headers.get('Retry-After'));
       const wait = [409, 429].includes(response.status) && retryAfter > 0
         ? ` Try again in about ${Math.ceil(retryAfter / 60)} min.` : '';
-      setStatus(result.message + wait, !response.ok);
+      const edited = JSON.stringify(Object.fromEntries(new FormData(form))) !== serialized;
       if (response.ok) {
-        form.reset();
+        if (!edited) {
+          form.reset();
+          refresh();
+        }
+        setStatus(edited ? `${result.message} Your latest edits are still here as a draft.` : result.message);
         lastSubmission = null;
         document.dispatchEvent(new Event('portfolio-inquiry-sent'));
-      } else if (result.errors) {
+      } else if (edited && result.errors) {
+        setStatus('The submitted draft needs changes. Review your current draft and send it again.', true);
+      } else {
+        setStatus(result.message + wait, true);
+        if (!result.errors) return;
         const errors = Object.entries(result.errors);
         for (const [name, message] of errors) fieldError(name, message);
         form.elements.namedItem(errors[0]?.[0])?.focus();
@@ -66,19 +82,22 @@ export function setupContact(form) {
     }
   });
 
-  const formType = form.elements.namedItem('type');
-  const requestedType = new URLSearchParams(location.search).get('service');
-  if (formType instanceof HTMLSelectElement && [...formType.options].some(option => option.value === requestedType)) {
-    formType.value = requestedType;
+  const query = new URLSearchParams(location.search);
+  selectType(query.get('service'));
+  if (query.get('draft') === 'assistant') {
+    import('./assistant-leads.js').then(({ takeLeadDraft }) => {
+      const draft = takeLeadDraft();
+      const description = form.querySelector('textarea');
+      if (!draft || description.value) return;
+      selectType(draft.type);
+      description.value = draft.description;
+      setStatus('Draft added. Review it, enter your name and email, and select Send inquiry when ready.');
+    }).catch(() => {});
   }
   for (const link of document.querySelectorAll('a[data-project-type]')) {
     link.addEventListener('click', () => {
-      const select = form.elements.namedItem('type');
-      const type = link.getAttribute('data-project-type');
-      if (select instanceof HTMLSelectElement && [...select.options].some(option => option.value === type)) {
-        select.value = type;
-        fieldError('type', '');
-      }
+      selectType(link.getAttribute('data-project-type'));
+      fieldError('type', '');
     });
   }
 }

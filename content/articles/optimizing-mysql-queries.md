@@ -35,3 +35,5 @@ On a safe environment, use `EXPLAIN ANALYZE` on the read query to compare actual
 After release, compare query execution and application latency with the baseline. Keep a rollback path for both the query change and the database migration, and confirm another workflow has not slowed down.
 
 See the [MySQL EXPLAIN reference](https://dev.mysql.com/doc/refman/8.4/en/explain.html) for the exact output and supported options.
+
+See the [RepairDesk case study’s MySQL and API contributions](/work/repairdesk/#contribution) for the schema work that supported POS and marketplace workflows.

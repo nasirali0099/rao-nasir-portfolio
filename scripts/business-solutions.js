@@ -23,14 +23,14 @@ function solutionCard({ title, symbol, category, challenge, solution, benefits, 
       </dl>
       ${related ? `<a class="text-link" href="/work/${e(related.slug)}/">${related.overviewOnly ? 'Related project' : 'Related case study'}: ${e(related.name)} ${icon('arrow')}</a>` : ''}
     </details>
-    <a class="text-link solution-inquiry" href="#contact" data-project-type="${e(projectType)}">Discuss This Solution <span class="sr-only">for ${e(title)}</span>${icon('arrow')}</a>
+    <a class="text-link solution-inquiry" href="/contact/?service=${encodeURIComponent(projectType)}#contact">Discuss This Solution <span class="sr-only">for ${e(title)}</span>${icon('arrow')}</a>
   </article>`;
 }
 
 export function businessProblems(bookingLink) {
   const consultation = bookingLink
-    ? action(bookingLink, 'Schedule a Consultation', { symbol: bookingLink.startsWith('#') ? 'down' : 'external' })
-    : action('#contact', 'Schedule a Consultation', { projectType: 'Technical Consultation' });
+    ? action(bookingLink, 'Schedule a Consultation', { symbol: 'external' })
+    : action('/contact/?service=Technical%20Consultation#contact', 'Request a Consultation');
   return section('business-problems', 'FROM BUSINESS CHALLENGES TO DIGITAL SOLUTIONS', 'Business Problems I Solve', `
     <div data-filter>
       ${filterControls(solutionCategories, { allLabel: 'All Solutions', label: 'Filter business solutions by category' })}
@@ -47,9 +47,9 @@ export function businessProblems(bookingLink) {
       <h3 id="solution-cta-title">Have a Complex Business Challenge?</h3>
       <p>Tell me which workflow is failing, slow, or manual. We can discuss what to measure, what to change first, and what a first release should include.</p>
       <div class="section-actions">
-        ${action('#contact', 'Discuss Your Business Challenge', { primary: true })}
+        ${action('/contact/', 'Discuss Your Business Challenge', { primary: true })}
         ${consultation}
-        ${action('#projects', 'Explore My Case Studies')}
+        ${action('/work/', 'Explore My Case Studies')}
       </div>
     </section>`, {
     className: 'business-solutions',

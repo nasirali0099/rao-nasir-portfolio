@@ -29,8 +29,10 @@ export function createGitHubHandler({ fetcher = fetch, now = Date.now, token = p
   let snapshot;
   let retryAt = 0;
   let pending;
+  const optionalRetryAt = new Map();
 
-  async function query(path, body) {
+  async function query(path, { body = undefined, optional = false } = {}) {
+    if (optional && now() < (optionalRetryAt.get(path) || 0)) return null;
     const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'rao-nasir-portfolio' };
     if (body) headers['Content-Type'] = 'application/json';
     if (body && token) headers.Authorization = `Bearer ${token}`;
@@ -43,7 +45,9 @@ export function createGitHubHandler({ fetcher = fetch, now = Date.now, token = p
       const exhausted = response.headers.get('x-ratelimit-remaining') === '0';
       const reset = exhausted ? Number(response.headers.get('x-ratelimit-reset')) * 1000 : 0;
       const rateLimited = [403, 429].includes(response.status);
-      retryAt = Math.max(retryAt, reset || 0, now() + Math.max(rateLimited ? 120 : 45, retryAfter) * 1000);
+      const nextAttempt = Math.max(reset || 0, now() + Math.max(rateLimited ? 120 : 45, retryAfter) * 1000);
+      if (optional) optionalRetryAt.set(path, nextAttempt);
+      else retryAt = Math.max(retryAt, nextAttempt);
       throw new Error(`GitHub returned ${response.status}`);
     }
     return response.json();
@@ -54,8 +58,8 @@ export function createGitHubHandler({ fetcher = fetch, now = Date.now, token = p
     const [account, repos, events, featured] = await Promise.allSettled([
       query(userPath),
       query(`${userPath}/repos?sort=pushed&per_page=8`),
-      query(`${userPath}/events/public?per_page=10`),
-      token ? query('/graphql', { query: featuredQuery, variables: { login } }) : null,
+      query(`${userPath}/events/public?per_page=10`, { optional: true }),
+      token ? query('/graphql', { body: { query: featuredQuery, variables: { login } }, optional: true }) : null,
     ]);
     if (account.status === 'rejected' || !account.value?.login || repos.status === 'rejected' || !Array.isArray(repos.value)) {
       throw new Error('GitHub profile or repositories unavailable');

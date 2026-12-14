@@ -63,7 +63,7 @@ export const slugify = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').
 
 export function section(id, label, title, content, { intro = '', className = '' } = {}) {
   return `<section id="${id}" class="site-section ${className}" aria-labelledby="${id}-title">
-  <div class="shell"><header class="section-heading"><p class="eyebrow">${escapeHtml(label)}</p><h2 id="${id}-title">${escapeHtml(title)}</h2>${intro ? `<p class="section-intro">${escapeHtml(intro)}</p>` : ''}</header>
+  <div class="shell"><header class="section-heading">${label ? `<p class="eyebrow">${escapeHtml(label)}</p>` : ''}<h2 id="${id}-title">${escapeHtml(title)}</h2>${intro ? `<p class="section-intro">${escapeHtml(intro)}</p>` : ''}</header>
   ${content}</div></section>`;
 }
 

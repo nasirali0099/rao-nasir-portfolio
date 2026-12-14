@@ -38,6 +38,28 @@ test('keeps repositories available when the optional activity response is unusab
   assert.equal(data.activity, null);
 });
 
+test('refreshes required public data while the optional GraphQL request is rate-limited', async () => {
+  let now = 0;
+  let graphqlCalls = 0;
+  const github = createGitHubHandler({ token: 'fixture-token', now: () => now, fetcher: url => {
+    if (url.endsWith('/graphql')) {
+      graphqlCalls++;
+      return new Response(null, { status: 429, headers: { 'Retry-After': '3600' } });
+    }
+    return Response.json(url.includes('/repos') ? routes.repos : url.includes('/events') ? routes.events : {
+      ...routes.profile, followers: now ? 2 : 1,
+    });
+  } });
+  const initial = await (await github(request)).json();
+  assert.equal(initial.profile.followers, 1);
+  assert.equal(initial.calendar, null);
+  now = 16 * 60_000;
+  const refreshed = await (await github(request)).json();
+  assert.equal(refreshed.stale, false);
+  assert.equal(refreshed.profile.followers, 2);
+  assert.equal(graphqlCalls, 1);
+});
+
 test('serves stale cached data during a rate-limit cooldown', async () => {
   let now = 0;
   let limited = false;

@@ -23,3 +23,5 @@ A useful operations view shows the local payment attempt, provider references, l
 Test a successful checkout, a decline, an abandoned authentication flow, a timeout after submission, and duplicate events. Exercise full and partial refunds if supported. Compare an end-to-end test settlement or report with your transaction records before relying on it for financial operations.
 
 Provider documentation defines which states and operations are available. The [Stripe webhook guide](https://docs.stripe.com/webhooks) and [PayPal webhook overview](https://developer.paypal.com/api/rest/webhooks/) show how event delivery differs across integrations.
+
+The [CardEye case study’s data and API flows](/work/cardeye/#data-api-flows) show how provider updates, refunds, and transaction reporting fit into a multi-provider gateway.
