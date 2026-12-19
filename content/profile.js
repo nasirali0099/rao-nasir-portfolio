@@ -2,9 +2,9 @@ const whatsappMessage = 'Hello! I’m interested in your services. Can you pleas
 
 export const profile = {
   name: 'Rao Nasir',
-  title: 'Senior Full-Stack Developer',
-  specialties: 'Laravel, Vue, FinTech & AI Integrations',
-  description: 'I build secure payment, SaaS and API-driven products with 7+ years of PHP/Laravel experience—from backend architecture and Vue.js interfaces to integrations, automation and production performance.',
+  title: 'Senior Laravel Engineer',
+  specialties: 'Payments, APIs & Vue.js',
+  description: 'I help teams fix payment failures, connect business systems and speed up Laravel applications. My 7 years in software engineering include payment processing at CardEye and point-of-sale software at RepairDesk.',
   siteUrl: 'https://rao-nasir-dev.vercel.app',
   email: 'raonasir7860@gmail.com',
   phone: '+923358733954',
@@ -23,7 +23,7 @@ export const profile = {
   },
   bookingUrl: 'https://calendly.com/raonasir7860/30min',
   available: true,
-  availability: 'Open to international remote roles and contract work.',
+  availability: 'Available for remote roles, agency subcontracting and small paid fixes.',
   engagements: [
     { title: 'Full-time remote roles', description: 'Senior full-stack and Laravel engineering roles on FinTech, payments, or SaaS product teams.', icon: 'globe', type: 'Full-time role' },
     { title: 'Contract projects', description: 'Laravel and Vue.js builds, payment and API integrations, workflow automation, or production performance work.', icon: 'tools', type: 'Contract engagement' },

@@ -93,7 +93,7 @@ function hero() {
         </div>
         <div class="hero-actions">
           ${action('#projects', 'View Case Studies', { primary: true, symbol: 'down', conversion: 'hero_case_studies_click' })}
-          ${action('/contact/', 'Discuss a Project / Hire Me', { conversion: 'hire_me' })}
+          ${action('/contact/', 'Discuss a Paid Task', { conversion: 'hire_me' })}
           <a class="text-link hero-cv" href="${e(profile.resume)}" download>${icon('download')} Download CV</a>
         </div>
       </div>
